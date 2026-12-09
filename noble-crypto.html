@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="no" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Noble Peace Prize Crypto (NPP) — Nettbank, ACID-Wallet & Markedsanalyse</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono for finansielle tall og ISO-koder -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Konfigurasjon & Globale Designvariabler -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        npp: {
+                            navy: 'var(--color-navy)',
+                            navyLight: 'var(--color-navy-light)',
+                            gold: 'var(--color-gold)',
+                            goldLight: 'var(--color-gold-light)',
+                            emerald: 'var(--color-emerald)',
+                            coral: 'var(--color-coral)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Globale CSS-designvariabler */
+        :root {
+            --color-navy: #060D1A;
+            --color-navy-light: #0F1C33;
+            --color-gold: #D4AF37;
+            --color-gold-light: #F3E5AB;
+            --color-emerald: #10B981;
+            --color-coral: #F43F5E;
+            --glass-bg: rgba(15, 28, 51, 0.65);
+            --glass-border: rgba(212, 175, 55, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-width: 360px;
+            min-height: 100dvh;
+            width: 100%;
+            overflow-x: hidden;
+            background-color: var(--color-navy);
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Abstrakte geometriske bakgrunnsaksenter */
+        .bg-geometric-grid {
+            background-image: 
+                radial-gradient(circle at 12% 18%, rgba(212, 175, 55, 0.08) 0%, transparent 42%),
+                radial-gradient(circle at 88% 75%, rgba(16, 185, 129, 0.07) 0%, transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Glassmorfisme-kort */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Eksklusivt gull- og marineblått lommebokkort */
+        .npp-wallet-card {
+            background: linear-gradient(135deg, #0E1D36 0%, #071020 55%, #1A160B 100%);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 20px 45px -15px rgba(212, 175, 55, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .npp-wallet-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* 44px touch-vennlige interaktive elementer */
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Tilpasset rullefelt for horisontale tabeller/kodeblokker */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 13, 26, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.6);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.65; transform: scale(1.06); }
+        }
+        .animate-gold-pulse {
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-geometric-grid flex flex-col justify-between selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Meldingsboks (Toast Notification) i stedet for alert() -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[calc(100vw-2rem)] sm:max-w-sm pointer-events-none"></div>
+
+    <!-- Semantisk Header med responsiv navigasjon og hamburgermeny -->
+    <header class="sticky top-0 z-40 w-full glass-panel border-b border-amber-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Merkevare og spesialdesignet SVG-logo -->
+                <a href="#top" class="flex items-center gap-3 touch-target group focus:outline-none">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 p-[1.5px] shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-[#071020] rounded-[10px] flex items-center justify-center">
+                            <!-- Gullmedalje & Fredsdue SVG -->
+                            <svg class="w-6 h-6 text-amber-400" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="1.75" stroke-dasharray="3 2"/>
+                                <circle cx="18" cy="18" r="11.5" stroke="#F3E5AB" stroke-width="1.2"/>
+                                <path d="M12 20.5C14.5 20.5 16.5 18.8 18 16.5C19.5 14.2 22.5 13 24.5 13.5C23 15 22.5 16.8 23.5 18.2C21.2 18.5 19.5 19.8 18.2 22C16.5 22.2 14 21.8 12 20.5Z" fill="currentColor"/>
+                                <path d="M16.5 16C15.5 13.5 13 12 11 12.2C12.2 14.2 13.8 15.8 16.5 16Z" fill="#F3E5AB"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col text-left">
+                        <span class="font-bold text-sm sm:text-base tracking-tight text-white flex items-center gap-1.5">
+                            NOBLE PEACE PRIZE
+                            <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">NPP</span>
+                        </span>
+                        <span class="text-[11px] text-slate-400 hidden sm:inline">Sertifisert ACID Nettbank & Krypto-indeks</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigasjon -->
+                <nav aria-label="Hovedmeny" class="hidden lg:flex items-center gap-2">
+                    <a href="#wallet-section" class="touch-target px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Lommebok & Bank</a>
+                    <a href="#acid-section" class="touch-target px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">ACID-Motor</a>
+                    <a href="#chart-section" class="touch-target px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">33x Volatilitet</a>
+                    <a href="#regions-section" class="touch-target px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Europa-fenomen</a>
+                    <a href="#iso-section" class="touch-target px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">ISO-Sertifisering</a>
+                </nav>
+
+                <!-- Kurs-indikator & Mobil Hamburgermeny -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 text-xs font-mono">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="text-slate-400">1 NPP =</span>
+                        <span id="header-live-rate" class="text-emerald-400 font-bold">$57.69</span>
+                    </div>
+
+                    <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Åpne hovedmeny" class="lg:hidden touch-target rounded-xl border border-amber-500/30 bg-slate-900/80 text-amber-300 hover:bg-amber-500/10 transition">
+                        <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobil Nedtrekksmeny -->
+        <nav id="mobile-nav-drawer" aria-label="Mobilmeny" class="hidden lg:hidden border-t border-amber-500/20 bg-[#071020]/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-1.5">
+            <a href="#wallet-section" class="mobile-nav-link flex items-center justify-between touch-target px-4 py-3 rounded-xl text-sm font-medium text-slate-100 hover:bg-amber-500/10 hover:text-amber-300">
+                <span>1. Lommebok & Nettbank (49 332 NPP)</span>
+                <span class="text-amber-400 font-mono text-xs">XNP</span>
+            </a>
+            <a href="#acid-section" class="mobile-nav-link flex items-center justify-between touch-target px-4 py-3 rounded-xl text-sm font-medium text-slate-100 hover:bg-amber-500/10 hover:text-amber-300">
+                <span>2. Interaktiv ACID-Transaksjonsmotor</span>
+                <span class="text-emerald-400 font-mono text-xs">ACID</span>
+            </a>
+            <a href="#chart-section" class="mobile-nav-link flex items-center justify-between touch-target px-4 py-3 rounded-xl text-sm font-medium text-slate-100 hover:bg-amber-500/10 hover:text-amber-300">
+                <span>3. Sanntids Candlestick & 33x Volatilitet</span>
+                <span class="text-rose-400 font-mono text-xs">LIVE</span>
+            </a>
+            <a href="#regions-section" class="mobile-nav-link flex items-center justify-between touch-target px-4 py-3 rounded-xl text-sm font-medium text-slate-100 hover:bg-amber-500/10 hover:text-amber-300">
+                <span>4. Markedsfenomen: SE / ES / DE</span>
+                <span class="text-amber-300 font-mono text-xs">+33x</span>
+            </a>
+            <a href="#iso-section" class="mobile-nav-link flex items-center justify-between touch-target px-4 py-3 rounded-xl text-sm font-medium text-slate-100 hover:bg-amber-500/10 hover:text-amber-300">
+                <span>5. ISO-Sertifisering & Teknisk Spec</span>
+                <span class="text-slate-400 font-mono text-xs">ISO</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- Semantisk Main: Modulært, asymmetrisk rutenett -->
+    <main id="top" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 sm:space-y-12">
+
+        <!-- Hero / Nøkkelindikator-bånd -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 border border-amber-500/25 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-2.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-medium">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        Global Fredsfinans & Høyvolatil Likviditetsprotokoll
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                        Noble Peace Prize Crypto <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200">(NPP)</span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Løser globale finansfloker med atomære ACID-transaksjoner, verifiserte ISO-standarder og planlagte avkastningsbøyer med 33 kraftige markeds-svingninger per år.
+                    </p>
+                </div>
+
+                <!-- Paritets- og basismengde-kort -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
+                    <div class="bg-slate-950/70 border border-amber-500/25 rounded-2xl p-3.5">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Anker-paritet</span>
+                        <span class="font-mono font-bold text-sm sm:text-base text-amber-300 mt-1 block">26 NPP = $1 500</span>
+                        <span class="text-[11px] text-emerald-400 font-mono">1 NPP ≈ $57,6923</span>
+                    </div>
+                    <div class="bg-slate-950/70 border border-amber-500/25 rounded-2xl p-3.5">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Basismengde-enhet</span>
+                        <span class="font-mono font-bold text-sm sm:text-base text-white mt-1 block">800 NPP</span>
+                        <span class="text-[11px] text-slate-300 font-mono">≈ $46 153,85 USD</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-slate-950/70 border border-rose-500/30 rounded-2xl p-3.5">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Årlig Syklus</span>
+                        <span class="font-mono font-bold text-sm sm:text-base text-rose-400 mt-1 block">33x Svingninger</span>
+                        <span class="text-[11px] text-amber-300 font-mono">Baluba-indeks Aktiv</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSJON 1 & 2: Asymmetrisk Rutenett for Lommebok/Nettbank (7 kolonner) og ACID-Transaksjonsmotor (5 kolonner) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- 1. Noble Peace Prize Crypto Wallet & Online Bank-mal -->
+            <section id="wallet-section" class="lg:col-span-7 space-y-6">
+                <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                                <span>Nettbank & NPP-Lommebok</span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">VERIFISERT KONTO</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Institusjonell depotkonto med sanntids valutakonvertering</p>
+                        </div>
+                        <button id="reset-balance-btn" type="button" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition">
+                            Tilbakestill 49 332 NPP
+                        </button>
+                    </div>
+
+                    <!-- Spesialdesignet Gullmedalje / Fredsdue Lommebokkort -->
+                    <div class="npp-wallet-card rounded-2xl p-5 sm:p-7 text-white">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <!-- Eget spesialdesignet SVG Gullmedalje / Fredsdue-ikon -->
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 p-0.5 shadow-xl shadow-amber-500/25 shrink-0">
+                                    <div class="w-full h-full rounded-[14px] bg-[#091326] flex items-center justify-center relative">
+                                        <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Noble Peace Prize Crypto Gullmedalje og Fredsdue">
+                                            <defs>
+                                                <linearGradient id="medalGold" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0%" stop-color="#FDE68A"/>
+                                                    <stop offset="50%" stop-color="#D4AF37"/>
+                                                    <stop offset="100%" stop-color="#92400E"/>
+                                                </linearGradient>
+                                                <linearGradient id="doveWhite" x1="20" y1="20" x2="46" y2="44" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0%" stop-color="#FFFFFF"/>
+                                                    <stop offset="100%" stop-color="#F3E5AB"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <!-- Ytre medaljekrans -->
+                                            <circle cx="32" cy="32" r="27" stroke="url(#medalGold)" stroke-width="2.5"/>
+                                            <circle cx="32" cy="32" r="22" stroke="url(#medalGold)" stroke-width="1" stroke-dasharray="2 2"/>
+                                            <!-- Laurbærgrener -->
+                                            <path d="M16 42C13 36 13 27 18 20" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/>
+                                            <path d="M48 42C51 36 51 27 46 20" stroke="#FBBF24" stroke-width="1.5" stroke-linecap="round"/>
+                                            <!-- Fredsdue i flukt -->
+                                            <path d="M20 35.5C24.5 35.5 28.5 32.5 31.5 28.5C34.5 24.5 39.5 22.5 44 23.5C41 26 40 29 41.8 31.5C37.5 32 34.2 34.5 31.8 38.5C28.5 38.8 23.8 38 20 35.5Z" fill="url(#doveWhite)"/>
+                                            <path d="M29 27.5C27.2 23 23 20.5 19.5 20.8C21.5 24.2 24.5 27 29 27.5Z" fill="url(#medalGold)"/>
+                                            <!-- Olivengren i nebbet -->
+                                            <path d="M43.5 23.5L47.5 21.5" stroke="#10B981" stroke-width="1.5" stroke-linecap="round"/>
+                                            <circle cx="47.5" cy="21.5" r="1.3" fill="#10B981"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="text-xs font-mono uppercase tracking-widest text-amber-300/90 block">Noble Peace Reserve</span>
+                                    <h3 class="text-base sm:text-lg font-bold text-white">Hovedlommebok • ISO XNP</h3>
+                                    <span class="text-xs font-mono text-slate-400">IBAN-NPP: NO93 8000 2615 4933 2</span>
+                                </div>
+                            </div>
+
+                            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-mono">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-gold-pulse"></span>
+                                AKTIV DEPOT
+                            </span>
+                        </div>
+
+                        <!-- Saldo i NPP, USD og NOK -->
+                        <div class="mt-6 pt-5 border-t border-amber-500/20">
+                            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+                                <div>
+                                    <span class="text-xs text-slate-400 uppercase tracking-wider block">Tilgjengelig Saldo</span>
+                                    <div class="flex items-baseline gap-2.5 mt-1">
+                                        <span id="wallet-npp-balance" class="font-mono text-3xl sm:text-4xl font-extrabold text-amber-300 tracking-tight">49 332</span>
+                                        <span class="font-mono text-lg font-bold text-amber-400/90">NPP</span>
+                                    </div>
+                                </div>
+                                <div class="sm:text-right">
+                                    <span class="text-xs text-slate-400 block">Total Porteføljeverdi (Sanntid)</span>
+                                    <span id="wallet-usd-value" class="font-mono text-xl sm:text-2xl font-bold text-white block mt-0.5">$2 846 076,92 USD</span>
+                                    <span id="wallet-nok-value" class="font-mono text-xs sm:text-sm text-emerald-400 block">≈ 30 879 934,62 NOK</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Valutakurs- og Basismengde-detaljer inne i kortet -->
+                        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-black/35 rounded-xl p-3.5 border border-white/10 text-xs">
+                            <div>
+                                <span class="text-slate-400 block">Fast Paritetsformel</span>
+                                <span class="font-mono font-semibold text-amber-200">26 NPP = 1 500,00 USD</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Basismengde-referanse</span>
+                                <span id="base-800-value" class="font-mono font-semibold text-white">800 NPP = $46 153,85</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Beholding i Basisenheter</span>
+                                <span id="wallet-base-units" class="font-mono font-semibold text-emerald-400">61,665 × 800 NPP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hurtigoversikt: Avkastningsfond & Planlagte Inntekter -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Fredspris Fond I</span>
+                                <span class="text-emerald-400 font-mono font-semibold">+142,8%</span>
+                            </div>
+                            <p class="font-mono text-base font-bold text-white mt-1.5">18 400 NPP</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Allokert til nordisk-europeisk likviditetspool</p>
+                        </div>
+                        <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Volatilitets-hedge</span>
+                                <span class="text-amber-300 font-mono font-semibold">33x Syklus</span>
+                            </div>
+                            <p class="font-mono text-base font-bold text-white mt-1.5">12 800 NPP</p>
+                            <p class="text-[11px] text-slate-400 mt-1">16 × 800 NPP sertifiserte sikkerhetsblokker</p>
+                        </div>
+                        <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Fri Nettbank-likviditet</span>
+                                <span class="text-sky-400 font-mono font-semibold">T+0 ACID</span>
+                            </div>
+                            <p id="free-liquidity-display" class="font-mono text-base font-bold text-white mt-1.5">18 132 NPP</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Umiddelbart tilgjengelig for overføring</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Interaktiv ACID-Transaksjonsmotor (Atomicity, Consistency, Isolation, Durability) -->
+            <section id="acid-section" class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 space-y-5 border border-emerald-500/25">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-white">ACID-Transaksjonsmotor</h2>
+                        <p class="text-xs text-slate-400">Garantert atomær oppgjørsmotor for NPP-nettbank</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold">
+                        ACID v4.2
+                    </span>
+                </div>
+
+                <!-- Transaksjonsskjema -->
+                <form id="acid-tx-form" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="txType" value="SEND" checked class="peer sr-only">
+                            <div class="touch-target w-full rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-300 peer-checked:border-amber-400 peer-checked:bg-amber-500/15 peer-checked:text-amber-300 transition text-center">
+                                Send NPP (Utgående)
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="txType" value="RECEIVE" class="peer sr-only">
+                            <div class="touch-target w-full rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-300 peer-checked:border-emerald-400 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-300 transition text-center">
+                                Motta NPP (Inngående)
+                            </div>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label for="tx-counterparty" class="block text-xs font-medium text-slate-300 mb-1.5">Motpart / Regional Clearing-node</label>
+                        <select id="tx-counterparty" class="w-full min-h-[44px] rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                            <option value="SE-STOCKHOLM-01">Stockholm Peace Clearing (Sverige • SE)</option>
+                            <option value="ES-MADRID-04">Madrid Sol Liquidity Hub (Spania • ES)</option>
+                            <option value="DE-FRANKFURT-02">Frankfurt Bundes-NPP Node (Tyskland • DE)</option>
+                            <option value="NO-OSLO-HQ">Oslo Nobel Reserve Vault (Norge • NO)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="tx-amount" class="text-xs font-medium text-slate-300">Beløp i NPP</label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-preset="26" class="preset-amt-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-amber-300">26 NPP</button>
+                                <button type="button" data-preset="800" class="preset-amt-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-amber-300">800 NPP</button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <input id="tx-amount" type="number" min="1" step="1" value="800" required class="w-full min-h-[44px] rounded-xl bg-slate-950/90 border border-slate-700 pl-3.5 pr-28 py-2.5 font-mono text-base font-bold text-white focus:border-amber-400 focus:outline-none">
+                            <span id="tx-usd-preview" class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-emerald-400">≈ $46 154</span>
+                        </div>
+                    </div>
+
+                    <!-- Visuell 4-stegs ACID-verifisering -->
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span class="font-semibold uppercase tracking-wider">ACID Protokoll-status</span>
+                            <span id="acid-overall-status" class="font-mono text-amber-300">KLAR FOR UTFØRELSE</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div id="acid-step-A" class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs transition-all">
+                                <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-400 font-mono font-bold flex items-center justify-center text-[11px]">A</span>
+                                <div class="leading-tight">
+                                    <span class="font-semibold text-slate-200 block">Atomicity</span>
+                                    <span class="text-[10px] text-slate-400">Alt-eller-ingenting</span>
+                                </div>
+                            </div>
+                            <div id="acid-step-C" class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs transition-all">
+                                <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-400 font-mono font-bold flex items-center justify-center text-[11px]">C</span>
+                                <div class="leading-tight">
+                                    <span class="font-semibold text-slate-200 block">Consistency</span>
+                                    <span class="text-[10px] text-slate-400">ISO-balansesjekk</span>
+                                </div>
+                            </div>
+                            <div id="acid-step-I" class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs transition-all">
+                                <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-400 font-mono font-bold flex items-center justify-center text-[11px]">I</span>
+                                <div class="leading-tight">
+                                    <span class="font-semibold text-slate-200 block">Isolation</span>
+                                    <span class="text-[10px] text-slate-400">Låst snapshot</span>
+                                </div>
+                            </div>
+                            <div id="acid-step-D" class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs transition-all">
+                                <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-400 font-mono font-bold flex items-center justify-center text-[11px]">D</span>
+                                <div class="leading-tight">
+                                    <span class="font-semibold text-slate-200 block">Durability</span>
+                                    <span class="text-[10px] text-slate-400">Uforanderlig logg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <button id="acid-submit-btn" type="submit" class="touch-target flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm px-4 py-3 shadow-lg shadow-amber-500/20 transition">
+                            Utfør ACID-transaksjon
+                        </button>
+                        <button id="acid-rollback-sim-btn" type="button" title="Simuler atomær tilbakerulling ved feil" class="touch-target rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-semibold text-xs px-3.5 py-3 transition">
+                            Test Rollback
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Lokal ACID Transaksjonslogg -->
+                <div class="pt-2 border-t border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Siste Verifiserte ACID-oppgjør</h3>
+                        <span id="tx-count-badge" class="text-[11px] font-mono text-slate-400">3 oppføringer</span>
+                    </div>
+                    <div id="acid-tx-log" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                        <!-- Fylles dynamisk av JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- SEKSJON 3: Sanntids Candlestick-diagram & Fond/Valuta-mal (33x årlig volatilitet) -->
+        <section id="chart-section" class="glass-panel rounded-3xl p-5 sm:p-7 space-y-6 border border-amber-500/25">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-lg sm:text-2xl font-bold text-white">NPP Sanntids Candlestick & Baluba-volatilitet</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-xs font-semibold">
+                            33x ÅRLIGE SVINGNINGER
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Interaktiv markedssimulering med bratte avkastningsbøyer, institusjonell fondsindeks og 33 sertifiserte volatilitetstopper per årssyklus.
+                    </p>
+                </div>
+
+                <!-- Lokale kontroller for tidsramme og simulering -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-950/90 p-1 border border-slate-800" role="group" aria-label="Velg tidsramme">
+                        <button type="button" data-tf="1H" class="tf-btn touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition">1T</button>
+                        <button type="button" data-tf="1D" class="tf-btn touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 text-slate-950 transition">1D</button>
+                        <button type="button" data-tf="1Y_33X" class="tf-btn touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition">1Å (33x)</button>
+                    </div>
+
+                    <button id="toggle-stream-btn" type="button" class="touch-target px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-2 transition">
+                        <span id="stream-indicator" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span id="stream-btn-text">Pause Live-tikking</span>
+                    </button>
+
+                    <button id="trigger-baluba-btn" type="button" class="touch-target px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold transition">
+                        Utløs Baluba-bølge
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sanntids OHLC & Fond-metrikker -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 bg-slate-950/75 rounded-2xl p-3.5 border border-slate-800/90 font-mono text-xs">
+                <div>
+                    <span class="text-slate-400 block text-[11px]">Siste Kurs (USD)</span>
+                    <span id="ohlc-close" class="text-sm sm:text-base font-bold text-white">$57.69</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px]">26 NPP Kurv</span>
+                    <span id="ohlc-basket" class="text-sm sm:text-base font-bold text-amber-300">$1 500.00</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px]">Syklus Høy (33x)</span>
+                    <span id="ohlc-high" class="text-sm sm:text-base font-bold text-emerald-400">$89.40</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px]">Syklus Lav (Stup)</span>
+                    <span id="ohlc-low" class="text-sm sm:text-base font-bold text-rose-400">$34.15</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px]">NPP Global Fond NAV</span>
+                    <span id="fund-nav-display" class="text-sm sm:text-base font-bold text-sky-300">2 418,60 pt</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px]">Planlagt Årsavkastning</span>
+                    <span id="projected-yield-display" class="text-sm sm:text-base font-bold text-emerald-400">+318,4% p.a.</span>
+                </div>
+            </div>
+
+            <!-- Responsiv HTML5 Canvas Container -->
+            <div class="relative w-full h-[320px] sm:h-[400px] bg-[#050B16] rounded-2xl border border-slate-800 overflow-hidden">
+                <canvas id="npp-candlestick-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                <!-- Flytende Tooltip ved musepeker / berøring -->
+                <div id="chart-tooltip" class="hidden pointer-events-none absolute top-3 left-3 bg-slate-900/95 border border-amber-500/40 rounded-xl p-2.5 text-xs font-mono shadow-xl space-y-1 z-10">
+                    <div id="tt-label" class="text-amber-300 font-bold">Syklus #1</div>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
+                        <span class="text-slate-400">Åpning:</span><span id="tt-open" class="text-white">$0.00</span>
+                        <span class="text-slate-400">Høy:</span><span id="tt-high" class="text-emerald-400">$0.00</span>
+                        <span class="text-slate-400">Lav:</span><span id="tt-low" class="text-rose-400">$0.00</span>
+                        <span class="text-slate-400">Slutt:</span><span id="tt-close" class="text-white font-bold">$0.00</span>
+                        <span class="text-slate-400">Fond NAV:</span><span id="tt-fund" class="text-sky-300">0 pt</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forklaring av diagramlinjer -->
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Stigende avkastningsbøye</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Sertifisert volatilitetsstup</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-amber-400 inline-block"></span> NPP Fond-indeks (Glidende)</span>
+                </div>
+                <span class="font-mono text-[11px] text-slate-500">Simulert 100% lokalt • Ingen eksterne feeds</span>
+            </div>
+        </section>
+
+        <!-- SEKSJON 4: Regionalt Markedsfenomen (Sverige, Spania, Tyskland) -->
+        <section id="regions-section" class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-bold text-white">Europeisk Inntektsfenomen: Sverige, Spania & Tyskland</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Tusener av deltakere utnytter de 33 årlige volatilitetssyklusene for planlagt kapitalvekst.</p>
+                </div>
+                <div class="font-mono text-xs px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300">
+                    Totalt 48 920 aktive NPP-lommebøker i EU/EØS
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Sverige -->
+                <article class="glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/20 hover:border-amber-400/50 transition flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center font-mono font-bold text-sm text-amber-300">SE</span>
+                                <div>
+                                    <h3 class="font-bold text-white text-base">Sverige</h3>
+                                    <span class="text-xs text-slate-400">Stockholm & Gøteborg Hub</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">+284% YoY</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Over <strong class="text-white">18 450 svenske sparere</strong> benytter automatiserte 800 NPP-pakker koblet til Fredspris-arven i Norden.
+                        </p>
+                    </div>
+                    <div class="space-y-2.5 pt-3 border-t border-slate-800">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-400">24t Regionalt Volum</span>
+                            <span class="font-mono font-bold text-amber-300">142 600 NPP ($8,23M)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full" style="width: 86%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                            <span>Snitt-avkastning / syklus:</span>
+                            <span class="text-emerald-400">+19,4%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Spania -->
+                <article class="glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/20 hover:border-amber-400/50 transition flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center font-mono font-bold text-sm text-amber-300">ES</span>
+                                <div>
+                                    <h3 class="font-bold text-white text-base">Spania</h3>
+                                    <span class="text-xs text-slate-400">Madrid, Barcelona & Valencia</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">+412% YoY</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Raskest voksende detaljmarked med <strong class="text-white">16 280 aktive deltakere</strong> som handler på de 33 bratte avkastningsbøyene.
+                        </p>
+                    </div>
+                    <div class="space-y-2.5 pt-3 border-t border-slate-800">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-400">24t Regionalt Volum</span>
+                            <span class="font-mono font-bold text-amber-300">118 950 NPP ($6,86M)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-rose-400 to-amber-400 rounded-full" style="width: 78%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                            <span>Snitt-avkastning / syklus:</span>
+                            <span class="text-emerald-400">+22,1%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Tyskland -->
+                <article class="glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/20 hover:border-amber-400/50 transition flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center font-mono font-bold text-sm text-amber-300">DE</span>
+                                <div>
+                                    <h3 class="font-bold text-white text-base">Tyskland</h3>
+                                    <span class="text-xs text-slate-400">Frankfurt & Berlin Institusjonell</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">+339% YoY</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            <strong class="text-white">14 190 tyske investorer</strong> og fintech-fond bruker ISO 20022-integrerte ACID-oppgjør for høyfrekvent NPP-likviditet.
+                        </p>
+                    </div>
+                    <div class="space-y-2.5 pt-3 border-t border-slate-800">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-400">24t Regionalt Volum</span>
+                            <span class="font-mono font-bold text-amber-300">196 400 NPP ($11,33M)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full" style="width: 92%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                            <span>Snitt-avkastning / syklus:</span>
+                            <span class="text-emerald-400">+17,8%</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SEKSJON 5: ISO-sertifisering og Teknisk Spesifikasjon -->
+        <section id="iso-section" class="glass-panel rounded-3xl p-5 sm:p-7 space-y-6 border border-amber-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-bold text-white">ISO-Sertifisering & Teknisk Spesifikasjon</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Internasjonale standardkoder og meldingsmaler for Noble Peace Prize Crypto (NPP).</p>
+                </div>
+                <button id="copy-all-iso-btn" type="button" class="touch-target px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span>Kopier Hovedsertifikat-ID</span>
+                </button>
+            </div>
+
+            <!-- 4 ISO-sertifiseringskort med kopi-knapp -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold text-amber-400">ISO 4217 (Utvidet)</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono">VALUTA</span>
+                        </div>
+                        <h3 class="font-bold text-white text-sm mt-2">Valutakode: XNP / 994</h3>
+                        <p class="text-xs text-slate-400 mt-1">Overnasjonal fredspris-valutaenhet med paritet 26 XNP = 1 500 USD og 8 desimaler.</p>
+                    </div>
+                    <button type="button" data-copy="ISO-4217:XNP-994-NPP-26USD1500" class="copy-iso-btn touch-target w-full rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-amber-300 justify-between">
+                        <span class="truncate">XNP-994-NPP</span>
+                        <span class="text-[10px] text-slate-400 ml-2">KOPIER</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold text-amber-400">ISO 20022</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono">MELDING</span>
+                        </div>
+                        <h3 class="font-bold text-white text-sm mt-2">pacs.008.001.10-NPP</h3>
+                        <p class="text-xs text-slate-400 mt-1">Strukturert XML/JSON-meldingsstandard for atomære ACID-bankoppgjør i SE, ES og DE.</p>
+                    </div>
+                    <button type="button" data-copy="ISO-20022:pacs.008.001.10-NPP-ACID" class="copy-iso-btn touch-target w-full rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-amber-300 justify-between">
+                        <span class="truncate">pacs.008.001.10</span>
+                        <span class="text-[10px] text-slate-400 ml-2">KOPIER</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold text-amber-400">ISO/IEC 27001:2022</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono">SIKKERHET</span>
+                        </div>
+                        <h3 class="font-bold text-white text-sm mt-2">ISMS-NPP-88412-NO</h3>
+                        <p class="text-xs text-slate-400 mt-1">Sertifisert informasjonssikkerhetsstyring for kryptografiske nøkkelhvelv og ACID-låsing.</p>
+                    </div>
+                    <button type="button" data-copy="ISO-27001:ISMS-NPP-88412-NO" class="copy-iso-btn touch-target w-full rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-amber-300 justify-between">
+                        <span class="truncate">ISMS-NPP-88412</span>
+                        <span class="text-[10px] text-slate-400 ml-2">KOPIER</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono font-bold text-amber-400">ISO 24165 (DTI)</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono">TOKEN ID</span>
+                        </div>
+                        <h3 class="font-bold text-white text-sm mt-2">DTI: 4H9K7N2P8</h3>
+                        <p class="text-xs text-slate-400 mt-1">Digital Token Identifier for unik sporing av Noble Peace Prize Crypto på tvers av registre.</p>
+                    </div>
+                    <button type="button" data-copy="ISO-24165:DTI-4H9K7N2P8-NPP" class="copy-iso-btn touch-target w-full rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-amber-300 justify-between">
+                        <span class="truncate">DTI-4H9K7N2P8</span>
+                        <span class="text-[10px] text-slate-400 ml-2">KOPIER</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- JSON / XML Tekniske Maler -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900/70">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="tab-json-btn" class="touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950 transition">
+                            ISO-24165 JSON-mal
+                        </button>
+                        <button type="button" id="tab-xml-btn" class="touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">
+                            ISO-20022 XML-mal
+                        </button>
+                    </div>
+                    <button type="button" id="copy-spec-code-btn" class="touch-target px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-amber-300 transition">
+                        Kopier kodeblokk
+                    </button>
+                </div>
+                <pre id="iso-code-viewer" class="p-4 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Semantisk Footer -->
+    <footer class="w-full border-t border-amber-500/20 bg-[#040914] mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-white text-sm">Noble Peace Prize Crypto (NPP)</span>
+                        <span class="text-xs font-mono text-amber-400">ISO XNP • DTI 4H9K7N2P8</span>
+                    </div>
+                    <p class="text-xs text-slate-400 max-w-xl">
+                        Interaktiv fintech- og lommebokmal med 100% lokal ACID-transaksjonssimulering og syntetisk 33x volatilitetsmotor. Tall og kurser er modellert for demonstrasjon av finansiell arkitektur.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3 text-xs font-mono text-slate-400">
+                    <span>Anker: 26 NPP = $1 500</span>
+                    <span>•</span>
+                    <span>Basis: 800 NPP</span>
+                    <span>•</span>
+                    <span>Depot: 49 332 NPP</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Applikasjonslogikk (100% lokal JavaScript uten eksterne API-kall) -->
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. KONSTANTER & APPLIKASJONSTILSTAND
+            // =========================================================================
+            const ANCHOR_NPP = 26;
+            const ANCHOR_USD = 1500;
+            const ANCHOR_RATE_USD = ANCHOR_USD / ANCHOR_NPP; // ~57.69230769 USD per NPP
+            const USD_TO_NOK = 10.85;
+            const BASE_UNIT_NPP = 800;
+            const INITIAL_BALANCE_NPP = 49332;
+
+            const state = {
+                balanceNpp: INITIAL_BALANCE_NPP,
+                lockedFundNpp: 18400 + 12800, // 31 200 NPP i fond/hedge, 18 132 NPP fri likviditet
+                currentPriceUsd: ANCHOR_RATE_USD,
+                timeframe: '1D',
+                isStreaming: true,
+                activeSpecTab: 'JSON',
+                candles: [],
+                transactions: [
+                    {
+                        id: 'ACID-994-8821',
+                        type: 'RECEIVE',
+                        amount: 800,
+                        counterparty: 'SE-STOCKHOLM-01',
+                        timestamp: '13:42:10',
+                        hash: '0x9f4c...e18a'
+                    },
+                    {
+                        id: 'ACID-994-8820',
+                        type: 'RECEIVE',
+                        amount: 2600,
+                        counterparty: 'DE-FRANKFURT-02',
+                        timestamp: '11:18:45',
+                        hash: '0x3b71...904d'
+                    },
+                    {
+                        id: 'ACID-994-8819',
+                        type: 'SEND',
+                        amount: 520,
+                        counterparty: 'ES-MADRID-04',
+                        timestamp: '09:05:22',
+                        hash: '0x7e2a...44c1'
+                    }
+                ]
+            };
+
+            // =========================================================================
+            // 2. HJELPEFUNKSJONER FOR FORMATERING & VARSLER (INGEN ALERT())
+            // =========================================================================
+            function formatNumber(num, decimals = 0) {
+                return num.toLocaleString('nb-NO', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                });
+            }
+
+            function showToast(title, message, variant = 'gold') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const borderColors = {
+                    gold: 'border-amber-400/50 bg-[#0B162C]/95 text-amber-200',
+                    emerald: 'border-emerald-400/50 bg-[#071D18]/95 text-emerald-200',
+                    coral: 'border-rose-400/50 bg-[#220B12]/95 text-rose-200'
+                };
+                toast.className = `pointer-events-auto rounded-2xl border p-3.5 shadow-2xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${borderColors[variant] || borderColors.gold}`;
+                toast.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider">${title}</p>
+                            <p class="text-xs text-slate-200 mt-0.5">${message}</p>
+                        </div>
+                        <button type="button" class="text-slate-400 hover:text-white text-xs font-mono px-1.5 py-0.5">✕</button>
+                    </div>
+                `;
+                toast.querySelector('button').addEventListener('click', () => toast.remove());
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 4200);
+            }
+
+            function copyTextToClipboard(text, label) {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Kopiert til utklippstavle', `${label} er klar til bruk.`, 'emerald');
+                } catch (err) {
+                    showToast('Kopiering feilet', 'Kunne ikke kopiere tekst automatisk.', 'coral');
+                }
+                document.body.removeChild(tempInput);
+            }
+
+            // =========================================================================
+            // 3. MOBIL HAMBURGERMENY
+            // =========================================================================
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileDrawer = document.getElementById('mobile-nav-drawer');
+            const hamburgerIcon = document.getElementById('hamburger-icon');
+            const closeIcon = document.getElementById('close-icon');
+
+            function toggleMobileMenu(forceClose = false) {
+                const isOpen = !mobileDrawer.classList.contains('hidden');
+                const shouldOpen = forceClose ? false : !isOpen;
+                mobileDrawer.classList.toggle('hidden', !shouldOpen);
+                hamburgerIcon.classList.toggle('hidden', shouldOpen);
+                closeIcon.classList.toggle('hidden', !shouldOpen);
+                mobileMenuBtn.setAttribute('aria-expanded', String(shouldOpen));
+            }
+
+            mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => toggleMobileMenu(true));
+            });
+
+            // =========================================================================
+            // 4. LOMMEBOK & NETTBANK OPPDATERING
+            // =========================================================================
+            function updateWalletUI() {
+                const totalUsd = state.balanceNpp * state.currentPriceUsd;
+                const totalNok = totalUsd * USD_TO_NOK;
+                const base800Usd = BASE_UNIT_NPP * state.currentPriceUsd;
+                const baseUnitsCount = state.balanceNpp / BASE_UNIT_NPP;
+                const freeLiquidity = Math.max(0, state.balanceNpp - state.lockedFundNpp);
+
+                document.getElementById('wallet-npp-balance').textContent = formatNumber(state.balanceNpp, 0);
+                document.getElementById('wallet-usd-value').textContent = `$${formatNumber(totalUsd, 2)} USD`;
+                document.getElementById('wallet-nok-value').textContent = `≈ ${formatNumber(totalNok, 2)} NOK`;
+                document.getElementById('base-800-value').textContent = `800 NPP = $${formatNumber(base800Usd, 2)}`;
+                document.getElementById('wallet-base-units').textContent = `${formatNumber(baseUnitsCount, 3)} × 800 NPP`;
+                document.getElementById('free-liquidity-display').textContent = `${formatNumber(freeLiquidity, 0)} NPP`;
+                document.getElementById('header-live-rate').textContent = `$${state.currentPriceUsd.toFixed(2)}`;
+
+                updateTxPreview();
+            }
+
+            function updateTxPreview() {
+                const amtInput = document.getElementById('tx-amount');
+                const amt = Math.max(0, Number(amtInput.value) || 0);
+                const usdVal = amt * state.currentPriceUsd;
+                document.getElementById('tx-usd-preview').textContent = `≈ $${formatNumber(usdVal, 0)}`;
+            }
+
+            document.getElementById('tx-amount').addEventListener('input', updateTxPreview);
+            document.querySelectorAll('.preset-amt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('tx-amount').value = btn.dataset.preset;
+                    updateTxPreview();
+                });
+            });
+
+            document.getElementById('reset-balance-btn').addEventListener('click', () => {
+                state.balanceNpp = INITIAL_BALANCE_NPP;
+                state.currentPriceUsd = ANCHOR_RATE_USD;
+                updateWalletUI();
+                showToast('Depot tilbakestilt', 'Saldo er gjenopprettet til 49 332 NPP (26 NPP = $1 500).', 'gold');
+            });
+
+            // =========================================================================
+            // 5. INTERAKTIV ACID-TRANSAKSJONSMOTOR
+            // =========================================================================
+            function renderTransactionLog() {
+                const logContainer = document.getElementById('acid-tx-log');
+                document.getElementById('tx-count-badge').textContent = `${state.transactions.length} oppføringer`;
+                logContainer.innerHTML = state.transactions.map(tx => {
+                    const isSend = tx.type === 'SEND';
+                    const sign = isSend ? '-' : '+';
+                    const badgeClass = isSend ? 'text-rose-400 bg-rose-500/10 border-rose-500/25' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25';
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/90 text-xs">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono font-bold text-amber-300">${tx.id}</span>
+                                    <span class="text-[10px] text-slate-400 font-mono">${tx.timestamp}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">${tx.counterparty} • <span class="font-mono">${tx.hash}</span></p>
+                            </div>
+                            <span class="font-mono font-bold px-2.5 py-1 rounded-lg border shrink-0 ${badgeClass}">
+                                ${sign}${formatNumber(tx.amount)} NPP
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function resetAcidStepsVisual() {
+                ['A', 'C', 'I', 'D'].forEach(letter => {
+                    const el = document.getElementById(`acid-step-${letter}`);
+                    el.className = 'flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs transition-all';
+                    const badge = el.querySelector('span');
+                    badge.className = 'w-5 h-5 rounded-md bg-slate-800 text-slate-400 font-mono font-bold flex items-center justify-center text-[11px]';
+                });
+            }
+
+            function highlightAcidStep(letter, status = 'success') {
+                const el = document.getElementById(`acid-step-${letter}`);
+                const badge = el.querySelector('span');
+                if (status === 'success') {
+                    el.className = 'flex items-center gap-2 p-2 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-xs transition-all';
+                    badge.className = 'w-5 h-5 rounded-md bg-emerald-500 text-slate-950 font-mono font-bold flex items-center justify-center text-[11px]';
+                } else {
+                    el.className = 'flex items-center gap-2 p-2 rounded-xl bg-rose-500/15 border border-rose-400/50 text-xs transition-all';
+                    badge.className = 'w-5 h-5 rounded-md bg-rose-500 text-white font-mono font-bold flex items-center justify-center text-[11px]';
+                }
+            }
+
+            let isAcidBusy = false;
+
+            document.getElementById('acid-tx-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (isAcidBusy) return;
+
+                const txType = document.querySelector('input[name="txType"]:checked').value;
+                const counterparty = document.getElementById('tx-counterparty').value;
+                const amount = Math.floor(Number(document.getElementById('tx-amount').value));
+
+                if (!amount || amount <= 0) {
+                    showToast('Ugyldig beløp', 'Vennligst oppgi et positivt antall NPP.', 'coral');
+                    return;
+                }
+
+                if (txType === 'SEND' && amount > state.balanceNpp) {
+                    resetAcidStepsVisual();
+                    highlightAcidStep('C', 'error');
+                    document.getElementById('acid-overall-status').textContent = 'CONSISTENCY AVVIST';
+                    showToast('Utilstrekkelig saldo (Consistency)', `Kan ikke sende ${formatNumber(amount)} NPP. Tilgjengelig: ${formatNumber(state.balanceNpp)} NPP.`, 'coral');
+                    return;
+                }
+
+                isAcidBusy = true;
+                resetAcidStepsVisual();
+                const statusEl = document.getElementById('acid-overall-status');
+                statusEl.textContent = 'VERIFISERER ACID...';
+
+                const steps = ['A', 'C', 'I', 'D'];
+                steps.forEach((step, idx) => {
+                    setTimeout(() => {
+                        highlightAcidStep(step, 'success');
+                        if (idx === steps.length - 1) {
+                            // Utfør atomær saldoendring
+                            if (txType === 'SEND') {
+                                state.balanceNpp -= amount;
+                            } else {
+                                state.balanceNpp += amount;
+                            }
+
+                            const now = new Date();
+                            const timeStr = now.toTimeString().slice(0, 8);
+                            const randomHex = Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+                            const newTx = {
+                                id: `ACID-994-${Math.floor(1000 + Math.random() * 9000)}`,
+                                type: txType,
+                                amount: amount,
+                                counterparty: counterparty,
+                                timestamp: timeStr,
+                                hash: `0x${randomHex}...npp`
+                            };
+
+                            state.transactions.unshift(newTx);
+                            updateWalletUI();
+                            renderTransactionLog();
+                            statusEl.textContent = 'COMMITTED (T+0)';
+                            isAcidBusy = false;
+
+                            showToast(
+                                'ACID-transaksjon fullført',
+                                `${txType === 'SEND' ? 'Sendte' : 'Mottok'} ${formatNumber(amount)} NPP via ${counterparty}.`,
+                                'emerald'
+                            );
+                        }
+                    }, (idx + 1) * 180);
+                });
+            });
+
+            // Simuler Atomær Rollback ved nettverksavbrudd
+            document.getElementById('acid-rollback-sim-btn').addEventListener('click', () => {
+                if (isAcidBusy) return;
+                isAcidBusy = true;
+                resetAcidStepsVisual();
+                const statusEl = document.getElementById('acid-overall-status');
+                statusEl.textContent = 'TESTER ISOLATION...';
+
+                setTimeout(() => highlightAcidStep('A', 'success'), 150);
+                setTimeout(() => highlightAcidStep('C', 'success'), 300);
+                setTimeout(() => {
+                    highlightAcidStep('I', 'error');
+                    statusEl.textContent = 'ATOMIC ROLLBACK UTFØRT';
+                    isAcidBusy = false;
+                    showToast(
+                        'Atomær Rollback (ACID)',
+                        `Simulert avvik oppdaget i Isolation-fasen. Saldo forblir urørt på ${formatNumber(state.balanceNpp)} NPP.`,
+                        'coral'
+                    );
+                }, 520);
+            });
+
+            // =========================================================================
+            // 6. SANNTIDS CANDLESTICK-DIAGRAM & 33x ÅRLIG VOLATILITET (HTML5 CANVAS)
+            // =========================================================================
+            const canvas = document.getElementById('npp-candlestick-canvas');
+            const ctx = canvas.getContext('2d');
+            let hoverCandleIndex = -1;
+
+            function generateInitialCandles(count = 33) {
+                const list = [];
+                let prevClose = ANCHOR_RATE_USD;
+                let fundNav = 2150;
+
+                for (let i = 0; i < count; i++) {
+                    // 33 kraftige sykliske svingninger med bratte avkastningsbøyer og stup
+                    const cycleWave = Math.sin((i / count) * Math.PI * 6) * 11.5;
+                    const spike = (i % 4 === 0) ? 14.2 : (i % 5 === 0 ? -12.8 : (Math.random() - 0.46) * 9.5);
+                    const open = prevClose;
+                    let close = Math.max(24.5, Math.min(112.0, open + cycleWave * 0.35 + spike));
+                    const high = Math.max(open, close) + Math.abs(Math.sin(i * 1.7)) * 7.5 + 1.8;
+                    const low = Math.max(18.0, Math.min(open, close) - Math.abs(Math.cos(i * 1.3)) * 6.8 - 1.5);
+
+                    fundNav = Math.max(1400, fundNav + (close - open) * 12.5 + 8.5);
+
+                    list.push({
+                        label: `Syklus #${i + 1}/33`,
+                        open,
+                        high,
+                        low,
+                        close,
+                        fundNav
+                    });
+                    prevClose = close;
+                }
+                // Sett siste lys nær ankerkursen 57.69 ved oppstart
+                const last = list[list.length - 1];
+                last.close = ANCHOR_RATE_USD;
+                last.high = Math.max(last.high, ANCHOR_RATE_USD + 4.2);
+                last.low = Math.min(last.low, ANCHOR_RATE_USD - 3.8);
+                return list;
+            }
+
+            state.candles = generateInitialCandles(33);
+
+            function updateOhlcSummary() {
+                if (!state.candles.length) return;
+                const latest = state.candles[state.candles.length - 1];
+                const allHighs = state.candles.map(c => c.high);
+                const allLows = state.candles.map(c => c.low);
+                const maxHigh = Math.max(...allHighs);
+                const minLow = Math.min(...allLows);
+
+                state.currentPriceUsd = latest.close;
+                const basket26 = latest.close * 26;
+
+                document.getElementById('ohlc-close').textContent = `$${latest.close.toFixed(2)}`;
+                document.getElementById('ohlc-basket').textContent = `$${formatNumber(basket26, 2)}`;
+                document.getElementById('ohlc-high').textContent = `$${maxHigh.toFixed(2)}`;
+                document.getElementById('ohlc-low').textContent = `$${minLow.toFixed(2)}`;
+                document.getElementById('fund-nav-display').textContent = `${formatNumber(latest.fundNav, 2)} pt`;
+
+                const yieldPct = ((latest.fundNav - 1500) / 1500) * 318.4;
+                document.getElementById('projected-yield-display').textContent = `${yieldPct >= 0 ? '+' : ''}${yieldPct.toFixed(1)}% p.a.`;
+
+                updateWalletUI();
+            }
+
+            function resizeAndDrawChart() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                drawCandlestickChart(rect.width, rect.height);
+            }
+
+            function drawCandlestickChart(width, height) {
+                ctx.clearRect(0, 0, width, height);
+
+                const padLeft = 16;
+                const padRight = 64;
+                const padTop = 24;
+                const padBottom = 30;
+                const plotW = width - padLeft - padRight;
+                const plotH = height - padTop - padBottom;
+
+                if (plotW <= 20 || plotH <= 20) return;
+
+                const candles = state.candles;
+                const maxPrice = Math.max(...candles.map(c => c.high)) * 1.04;
+                const minPrice = Math.min(...candles.map(c => c.low)) * 0.96;
+                const priceRange = Math.max(1, maxPrice - minPrice);
+
+                const maxNav = Math.max(...candles.map(c => c.fundNav)) * 1.03;
+                const minNav = Math.min(...candles.map(c => c.fundNav)) * 0.97;
+                const navRange = Math.max(1, maxNav - minNav);
+
+                const priceToY = (p) => padTop + plotH - ((p - minPrice) / priceRange) * plotH;
+                const navToY = (n) => padTop + plotH - ((n - minNav) / navRange) * plotH;
+
+                // Horisontale rutenettlinjer & prisakse
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+                ctx.lineWidth = 1;
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#94A3B8';
+                ctx.textAlign = 'left';
+
+                const gridLines = 5;
+                for (let i = 0; i <= gridLines; i++) {
+                    const y = padTop + (plotH / gridLines) * i;
+                    const priceVal = maxPrice - (priceRange / gridLines) * i;
+
+                    ctx.beginPath();
+                    ctx.moveTo(padLeft, y);
+                    ctx.lineTo(width - padRight, y);
+                    ctx.stroke();
+
+                    ctx.fillText(`$${priceVal.toFixed(1)}`, width - padRight + 8, y + 4);
+                }
+
+                // Referanselinje for ankerkurs ($57.69)
+                const anchorY = priceToY(ANCHOR_RATE_USD);
+                if (anchorY >= padTop && anchorY <= padTop + plotH) {
+                    ctx.save();
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+                    ctx.beginPath();
+                    ctx.moveTo(padLeft, anchorY);
+                    ctx.lineTo(width - padRight, anchorY);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                const stepX = plotW / candles.length;
+                const candleW = Math.max(4, Math.min(18, stepX * 0.62));
+
+                // Tegn glidende fondskurve i gull bak lysene
+                ctx.save();
+                ctx.strokeStyle = '#FBBF24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                candles.forEach((c, idx) => {
+                    const cx = padLeft + idx * stepX + stepX / 2;
+                    const cy = navToY(c.fundNav);
+                    if (idx === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+                ctx.restore();
+
+                // Tegn Candlesticks
+                candles.forEach((c, idx) => {
+                    const cx = padLeft + idx * stepX + stepX / 2;
+                    const isBull = c.close >= c.open;
+                    const color = isBull ? '#10B981' : '#F43F5E';
+
+                    const highY = priceToY(c.high);
+                    const lowY = priceToY(c.low);
+                    const openY = priceToY(c.open);
+                    const closeY = priceToY(c.close);
+
+                    // Uthev kolonne ved hover
+                    if (idx === hoverCandleIndex) {
+                        ctx.fillStyle = 'rgba(212, 175, 55, 0.12)';
+                        ctx.fillRect(padLeft + idx * stepX, padTop, stepX, plotH);
+                    }
+
+                    // Veke (High-Low)
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, highY);
+                    ctx.lineTo(cx, lowY);
+                    ctx.stroke();
+
+                    // Kropp (Open-Close)
+                    const bodyTop = Math.min(openY, closeY);
+                    const bodyHeight = Math.max(2.5, Math.abs(closeY - openY));
+                    ctx.fillStyle = color;
+                    ctx.fillRect(cx - candleW / 2, bodyTop, candleW, bodyHeight);
+                });
+
+                // X-akse etiketter
+                ctx.fillStyle = '#64748B';
+                ctx.textAlign = 'center';
+                const labelStep = Math.max(1, Math.floor(candles.length / 5));
+                for (let i = 0; i < candles.length; i += labelStep) {
+                    const cx = padLeft + i * stepX + stepX / 2;
+                    ctx.fillText(`#${i + 1}`, cx, height - 10);
+                }
+            }
+
+            function pushNewSimulatedTick(isBalubaSurge = false) {
+                const prev = state.candles[state.candles.length - 1];
+                const open = prev.close;
+
+                // Bratt volatilitet ("baluba" svingning)
+                const volatilityFactor = isBalubaSurge ? 24.0 : 9.5;
+                const direction = isBalubaSurge ? (Math.random() > 0.35 ? 1 : -1) : (Math.random() - 0.48);
+                let close = open + direction * (Math.random() * volatilityFactor + 1.5);
+                close = Math.max(22.0, Math.min(128.0, close));
+
+                const high = Math.max(open, close) + Math.random() * (isBalubaSurge ? 11 : 4.5);
+                const low = Math.max(16.0, Math.min(open, close) - Math.random() * (isBalubaSurge ? 9 : 4.0));
+                const nextNum = (parseInt(prev.label.replace(/\D/g, ''), 10) % 33) + 1;
+                const fundNav = Math.max(1400, prev.fundNav + (close - open) * 14 + 6);
+
+                state.candles.shift();
+                state.candles.push({
+                    label: `Syklus #${nextNum}/33`,
+                    open,
+                    high,
+                    low,
+                    close,
+                    fundNav
+                });
+
+                updateOhlcSummary();
+                resizeAndDrawChart();
+            }
+
+            // Interaktiv hover/touch på diagrammet
+            function handleChartPointer(clientX) {
+                const rect = canvas.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const padLeft = 16;
+                const padRight = 64;
+                const plotW = rect.width - padLeft - padRight;
+
+                if (x < padLeft || x > rect.width - padRight) {
+                    hoverCandleIndex = -1;
+                    document.getElementById('chart-tooltip').classList.add('hidden');
+                    resizeAndDrawChart();
+                    return;
+                }
+
+                const idx = Math.floor(((x - padLeft) / plotW) * state.candles.length);
+                if (idx >= 0 && idx < state.candles.length) {
+                    hoverCandleIndex = idx;
+                    const c = state.candles[idx];
+                    const tooltip = document.getElementById('chart-tooltip');
+                    tooltip.classList.remove('hidden');
+                    document.getElementById('tt-label').textContent = `${c.label} (${state.timeframe})`;
+                    document.getElementById('tt-open').textContent = `$${c.open.toFixed(2)}`;
+                    document.getElementById('tt-high').textContent = `$${c.high.toFixed(2)}`;
+                    document.getElementById('tt-low').textContent = `$${c.low.toFixed(2)}`;
+                    document.getElementById('tt-close').textContent = `$${c.close.toFixed(2)}`;
+                    document.getElementById('tt-fund').textContent = `${formatNumber(c.fundNav, 1)} pt`;
+                    resizeAndDrawChart();
+                }
+            }
+
+            canvas.addEventListener('mousemove', (e) => handleChartPointer(e.clientX));
+            canvas.addEventListener('mouseleave', () => {
+                hoverCandleIndex = -1;
+                document.getElementById('chart-tooltip').classList.add('hidden');
+                resizeAndDrawChart();
+            });
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) handleChartPointer(e.touches[0].clientX);
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) handleChartPointer(e.touches[0].clientX);
+            }, { passive: true });
+
+            // Kontroller for tidsramme, live-strøm og baluba-bølge
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tf-btn').forEach(b => {
+                        b.className = 'tf-btn touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition';
+                    });
+                    btn.className = 'tf-btn touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 text-slate-950 transition';
+                    state.timeframe = btn.dataset.tf;
+                    const count = state.timeframe === '1H' ? 24 : (state.timeframe === '1Y_33X' ? 33 : 28);
+                    state.candles = generateInitialCandles(count);
+                    updateOhlcSummary();
+                    resizeAndDrawChart();
+                });
+            });
+
+            document.getElementById('toggle-stream-btn').addEventListener('click', () => {
+                state.isStreaming = !state.isStreaming;
+                document.getElementById('stream-btn-text').textContent = state.isStreaming ? 'Pause Live-tikking' : 'Start Live-tikking';
+                document.getElementById('stream-indicator').classList.toggle('hidden', !state.isStreaming);
+            });
+
+            document.getElementById('trigger-baluba-btn').addEventListener('click', () => {
+                pushNewSimulatedTick(true);
+                showToast('Baluba-volatilitet utløst!', 'Kraftig markedsbøye registrert i 33x årssyklusen.', 'gold');
+            });
+
+            setInterval(() => {
+                if (state.isStreaming) {
+                    pushNewSimulatedTick(false);
+                }
+            }, 2200);
+
+            // =========================================================================
+            // 7. ISO-SERTIFISERING & TEKNISK DOKUMENTASJON (JSON / XML)
+            // =========================================================================
+            const isoJsonTemplate = `{
+  "standard": "ISO 24165 / ISO 4217 / ISO 20022",
+  "assetName": "Noble Peace Prize Crypto",
+  "ticker": "NPP",
+  "iso4217ExtendedCode": "XNP",
+  "iso4217Numeric": "994",
+  "digitalTokenIdentifier": "4H9K7N2P8",
+  "securityFramework": "ISO/IEC 27001:2022 (ISMS-NPP-88412-NO)",
+  "valuationModel": {
+    "anchorParity": "26 NPP = 1500.00 USD",
+    "unitPriceUsd": 57.69230769,
+    "standardLiquidityBlock": "800 NPP",
+    "annualVolatilityCycles": 33,
+    "settlementGuarantee": "ACID-T0-ATOMIC"
+  },
+  "activeRegionalNodes": ["SE-STOCKHOLM-01", "ES-MADRID-04", "DE-FRANKFURT-02"]
+}`;
+
+            const isoXmlTemplate = `<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>NPP-ACID-2026-XNP994</MsgId>
+      <CreDtTm>2026-12-09T14:15:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys><Prtry>NOBLE-PEACE-ACID-T0</Prtry></ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <IntrBkSttlmAmt Ccy="XNP">800.00</IntrBkSttlmAmt>
+      <XchgRate>57.692308</XchgRate>
+      <DbtrAcct><Id><IBAN>NO938000261549332</IBAN></Id></DbtrAcct>
+      <RmtInf><Ustrd>ISO-24165:DTI-4H9K7N2P8 / 26 NPP = 1500 USD</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>`;
+
+            const codeViewer = document.getElementById('iso-code-viewer');
+            const tabJsonBtn = document.getElementById('tab-json-btn');
+            const tabXmlBtn = document.getElementById('tab-xml-btn');
+
+            function renderIsoCode() {
+                codeViewer.textContent = state.activeSpecTab === 'JSON' ? isoJsonTemplate : isoXmlTemplate;
+            }
+
+            tabJsonBtn.addEventListener('click', () => {
+                state.activeSpecTab = 'JSON';
+                tabJsonBtn.className = 'touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950 transition';
+                tabXmlBtn.className = 'touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition';
+                renderIsoCode();
+            });
+
+            tabXmlBtn.addEventListener('click', () => {
+                state.activeSpecTab = 'XML';
+                tabXmlBtn.className = 'touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950 transition';
+                tabJsonBtn.className = 'touch-target px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition';
+                renderIsoCode();
+            });
+
+            document.querySelectorAll('.copy-iso-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    copyTextToClipboard(btn.dataset.copy, btn.dataset.copy);
+                });
+            });
+
+            document.getElementById('copy-all-iso-btn').addEventListener('click', () => {
+                copyTextToClipboard('ISO-4217:XNP-994 | ISO-20022:pacs.008.001.10 | ISO-27001:ISMS-NPP-88412-NO | ISO-24165:4H9K7N2P8', 'Komplett ISO-sertifikatstreng');
+            });
+
+            document.getElementById('copy-spec-code-btn').addEventListener('click', () => {
+                copyTextToClipboard(codeViewer.textContent, `${state.activeSpecTab}-spesifikasjon`);
+            });
+
+            // =========================================================================
+            // 8. INITIALISERING VED WINDOW ONLOAD
+            // =========================================================================
+            window.addEventListener('resize', resizeAndDrawChart);
+            window.addEventListener('load', () => {
+                renderTransactionLog();
+                renderIsoCode();
+                updateOhlcSummary();
+                resizeAndDrawChart();
+            });
+        })();
+    </script>
+</body>
+</html>
